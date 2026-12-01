@@ -9,6 +9,13 @@ pub enum Error {
     #[error("cannot decode image")]
     Image(#[from] image::ImageError),
 
+    #[error("cannot decode HEIC image: {0}")]
+    Heic(String),
+
+    /// The file is a format this build cannot read.
+    #[error("{0}")]
+    Unsupported(String),
+
     #[error(transparent)]
     Io(#[from] std::io::Error),
 
