@@ -6,10 +6,15 @@ edition.workspace = true
 rust-version.workspace = true
 repository.workspace = true
 
+[features]
+# Decode HEIC/HEIF photos (the iPhone default). Needs libheif installed.
+heic = ["dep:libheif-rs"]
+
 [dependencies]
 async-trait.workspace = true
 base64.workspace = true
 image.workspace = true
+libheif-rs = { workspace = true, optional = true }
 regex.workspace = true
 reqwest.workspace = true
 rxing.workspace = true

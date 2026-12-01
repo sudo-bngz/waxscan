@@ -15,6 +15,7 @@ pub mod catno;
 pub mod discogs;
 pub mod error;
 pub mod extract;
+mod heic;
 pub mod photo;
 pub mod pipeline;
 pub mod rank;

@@ -24,6 +24,20 @@ cargo install --path crates/waxscan-cli
 
 Rust 1.85 or later.
 
+### HEIC photos (iPhone)
+
+iPhones shoot HEIC by default. Reading it needs
+[libheif](https://github.com/strukturag/libheif) 1.17 or later and the `heic`
+feature:
+
+```sh
+brew install libheif            # Debian/Ubuntu: apt install libheif-dev libheif-plugin-libde265
+cargo install --path crates/waxscan-cli --features heic
+```
+
+Without the feature the build stays pure Rust, and a HEIC photo is rejected
+with a message pointing here.
+
 ## Configure
 
 | Variable            | What it is                                                                                |
@@ -97,6 +111,8 @@ code is non-zero if any failed.
 ```
 crates/
   waxscan-core/   pipeline library
+    photo.rs      image loading, EXIF orientation, JPEG re-encoding
+    heic.rs       HEIC decoding (libheif, `heic` feature)
     barcode.rs    EAN/UPC decoding (rxing)
     extract/      Extractor trait + Anthropic vision implementation
     catno.rs      candidate detection, normalisation, spelling variants
@@ -111,8 +127,6 @@ replace or back up the vision model without touching the rest.
 
 ## Known limits
 
-- HEIC photos are not decoded. Export from an iPhone as JPEG ("Most
-  Compatible"), or convert first.
 - Run-out / matrix etchings are not read. They identify the exact pressing,
   but photograph badly; pick the pressing from the candidate list instead.
 - `add` does not check whether the release is already in the collection.
@@ -130,6 +144,7 @@ replace or back up the vision model without touching the rest.
 
 ```sh
 cargo test --workspace
+cargo test --workspace --features waxscan-core/heic   # needs libheif
 cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all
 ```

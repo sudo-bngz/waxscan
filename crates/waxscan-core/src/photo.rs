@@ -6,6 +6,7 @@ use image::imageops::FilterType;
 use image::{DynamicImage, ImageDecoder, ImageReader};
 
 use crate::error::Result;
+use crate::heic;
 
 /// A decoded photo of a label or sleeve, upright (EXIF orientation applied).
 #[derive(Debug, Clone)]
@@ -19,14 +20,21 @@ impl Photo {
     /// from the extension.
     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
         let path = path.as_ref();
-        let reader = ImageReader::open(path)?.with_guessed_format()?;
-        Self::decode(path.display().to_string(), reader)
+        Self::from_bytes(path.display().to_string(), &std::fs::read(path)?)
     }
 
     /// Decode a photo from an in-memory buffer (upload, camera frame).
     pub fn from_bytes(name: impl Into<String>, bytes: &[u8]) -> Result<Self> {
+        let name = name.into();
+        if heic::is_heif(bytes) {
+            // libheif applies the rotation stored in the file itself.
+            return Ok(Self {
+                name,
+                image: heic::decode(bytes)?,
+            });
+        }
         let reader = ImageReader::new(Cursor::new(bytes)).with_guessed_format()?;
-        Self::decode(name.into(), reader)
+        Self::decode(name, reader)
     }
 
     pub fn from_image(name: impl Into<String>, image: DynamicImage) -> Self {

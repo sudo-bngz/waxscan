@@ -13,6 +13,9 @@ anyhow = "1"
 async-trait = "0.1"
 base64 = "0.22"
 clap = { version = "4", features = ["derive", "env"] }
+# HEIC decoding through the system libheif (>= 1.17); only built with the
+# `heic` feature.
+libheif-rs = { version = "3", default-features = false, features = ["v1_17"] }
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 regex = "1"
 reqwest = { version = "0.13", features = ["json", "query"] }
